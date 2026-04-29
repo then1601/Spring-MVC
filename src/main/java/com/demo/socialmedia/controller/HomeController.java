@@ -36,7 +36,7 @@ public class HomeController {
         }
 
         model.addAttribute("currentUser", currentUser);
-        model.addAttribute("posts", postService.getFeedByUserId(userId));
+        model.addAttribute("posts", postService.getFeedWithPagination(userId, 10, 0));
         model.addAttribute("followingUsers", followService.getFollowing(userId));
         model.addAttribute("followerUsers", followService.getFollowers(userId));
         model.addAttribute("suggestedUsers", followService.getSuggestedUsers(userId));

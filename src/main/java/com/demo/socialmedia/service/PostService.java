@@ -36,6 +36,11 @@ public class PostService {
         return postDAO.findFeedByUserId(userId);
     }
 
+    // Lấy newsfeed có phân trang
+    public List<Post> getFeedWithPagination(int userId, int limit, int offset) {
+        return postDAO.findFeedWithPagination(userId, limit, offset);
+    }
+
     // Tạo bài viết mới
     public boolean createPost(Post post) {
         return postDAO.insert(post) > 0;

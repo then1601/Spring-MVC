@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS posts (
     body        TEXT,
     user_id     INT          NOT NULL,
     status      VARCHAR(20)  NOT NULL DEFAULT 'PUBLISHED',
+    like_count  INT          NOT NULL DEFAULT 0,
     created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

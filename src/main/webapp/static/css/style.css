@@ -660,6 +660,26 @@ a:hover {
     padding: 16px;
 }
 
+.post-priority-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(29, 155, 240, 0.1);
+    color: var(--x-accent);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.x-loading-more {
+    padding: 20px;
+    text-align: center;
+    color: var(--x-text-muted);
+    font-size: 14px;
+    border-bottom: 1px solid var(--x-border);
+}
+
 .btn {
     border: 1px solid transparent;
     border-radius: 999px;

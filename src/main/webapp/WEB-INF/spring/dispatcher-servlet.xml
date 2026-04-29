@@ -24,9 +24,9 @@
          Mặc định dùng MySQL local; có thể override bằng biến môi trường (Render, cloud...). -->
     <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
         <property name="driverClassName" value="${DB_DRIVER:com.mysql.cj.jdbc.Driver}" />
-        <property name="url" value="${DB_URL:jdbc:mysql://localhost:3306/social_media_db?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true}" />
+        <property name="url" value="${DB_URL:jdbc:mysql://localhost:1111/social_media_db?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true}" />
         <property name="username" value="${DB_USERNAME:root}" />
-        <property name="password" value="${DB_PASSWORD:}" />
+        <property name="password" value="${DB_PASSWORD:123456}" />
     </bean>
 
     <!-- Tự tạo schema + seed dữ liệu demo khi DB trống -->
@@ -36,8 +36,7 @@
         <property name="sqlScriptEncoding" value="UTF-8" />
         <property name="scripts">
             <list>
-                <value>classpath:sql/schema.sql</value>
-                <value>classpath:sql/data.sql</value>
+                <value>classpath:schema.sql</value>
             </list>
         </property>
     </bean>

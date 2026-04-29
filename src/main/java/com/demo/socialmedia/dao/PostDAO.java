@@ -27,6 +27,11 @@ public class PostDAO {
         post.setStatus(rs.getString("status"));
         post.setCreatedAt(rs.getTimestamp("created_at"));
         post.setAuthorName(rs.getString("username"));
+        try {
+            post.setLikeCount(rs.getInt("like_count"));
+        } catch (Exception e) {
+            post.setLikeCount(0); // Fallback if column doesn't exist yet
+        }
         return post;
     };
 
@@ -57,13 +62,20 @@ public class PostDAO {
 
     // Lấy bài viết từ những người mà userId đang follow (Newsfeed)
     public List<Post> findFeedByUserId(int userId) {
+        return findFeedWithPagination(userId, 10, 0);
+    }
+
+    // Lấy newsfeed có phân trang và ưu tiên
+    public List<Post> findFeedWithPagination(int userId, int limit, int offset) {
+        // Thuật toán ưu tiên: Bài viết của người mình follow + sắp xếp theo like_count và thời gian
         String sql = "SELECT p.*, u.username FROM posts p "
                    + "JOIN users u ON p.user_id = u.id "
                    + "WHERE p.user_id IN ("
                    + "  SELECT followed_user_id FROM follows WHERE following_user_id = ?"
                    + ") OR p.user_id = ? "
-                   + "ORDER BY p.created_at DESC";
-        return jdbcTemplate.query(sql, rowMapper, userId, userId);
+                   + "ORDER BY p.like_count DESC, p.created_at DESC "
+                   + "LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, rowMapper, userId, userId, limit, offset);
     }
 
     // Thêm bài viết mới

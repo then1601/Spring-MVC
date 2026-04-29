@@ -138,7 +138,7 @@ List<Post> posts = (List<Post>) request.getAttribute("posts");
 
             <section id="feedList">
                 <% if (posts.isEmpty()) { %>
-                <div class="x-section-muted">Chưa có bài viết trong bảng tin.</div>
+                <div class="x-section-muted" id="emptyFeedHint">Chưa có bài viết trong bảng tin.</div>
                 <% } %>
                 <% for (Post post : posts) { %>
                 <article class="post-card">
@@ -150,11 +150,18 @@ List<Post> posts = (List<Post>) request.getAttribute("posts");
                                 <span class="post-meta">· <%= post.getCreatedAt() %></span>
                             </div>
                         </div>
+                        <div class="post-priority-badge">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            <%= post.getLikeCount() %>
+                        </div>
                     </div>
                     <div class="post-text"><%= postText(post) %></div>
                 </article>
                 <% } %>
             </section>
+            <div id="feedLoading" class="x-loading-more" style="display: none;">
+                Đang tải thêm bài viết...
+            </div>
         </main>
 
         <aside class="x-right">
@@ -200,6 +207,90 @@ List<Post> posts = (List<Post>) request.getAttribute("posts");
         postTitleEl.addEventListener('input', syncComposerState);
         postBodyEl.addEventListener('input', syncComposerState);
         syncComposerState();
+
+        // Infinite Scroll Logic
+        let offset = 10;
+        const limit = 10;
+        let isLoading = false;
+        let hasMore = true;
+        const feedList = document.getElementById('feedList');
+        const feedLoading = document.getElementById('feedLoading');
+        const ctx = '<%= ctx %>';
+
+        function escapeHtml(unsafe) {
+            return (unsafe || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            return date.toLocaleString('vi-VN');
+        }
+
+        async function loadMorePosts() {
+            if (isLoading || !hasMore) return;
+            isLoading = true;
+            feedLoading.style.display = 'block';
+
+            try {
+                const response = await fetch(`${ctx}/api/posts/feed?limit=${limit}&offset=${offset}`);
+                const posts = await response.json();
+
+                if (posts && posts.length > 0) {
+                    posts.forEach(post => {
+                        const authorInitial = (post.authorName || 'U').substring(0, 1).toUpperCase();
+                        const authorDisplayName = post.authorName || ('User ' + post.userId);
+                        const body = post.body || '';
+                        const title = post.title || '';
+                        const text = (body.length > 0 && title.length > 0 && body !== title)
+                            ? `${title}\n${body}`
+                            : (body.length > 0 ? body : title);
+
+                        const postHtml = `
+                            <article class="post-card">
+                                <div class="post-header">
+                                    <div class="post-author">
+                                        <div class="avatar-sm">\${escapeHtml(authorInitial)}</div>
+                                        <div class="author-headline">
+                                            <span class="author-name">\${escapeHtml(authorDisplayName)}</span>
+                                            <span class="post-meta">· \${formatDate(post.createdAt)}</span>
+                                        </div>
+                                    </div>
+                                    <div class="post-priority-badge">
+                                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                                        \${post.likeCount || 0}
+                                    </div>
+                                </div>
+                                <div class="post-text">\${escapeHtml(text).replace(/\n/g, '<br>')}</div>
+                            </article>
+                        `;
+                        feedList.insertAdjacentHTML('beforeend', postHtml);
+                    });
+                    offset += posts.length;
+                    if (posts.length < limit) {
+                        hasMore = false;
+                    }
+                } else {
+                    hasMore = false;
+                }
+            } catch (error) {
+                console.error('Error loading posts:', error);
+            } finally {
+                isLoading = false;
+                feedLoading.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('scroll', () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+                loadMorePosts();
+            }
+        });
     </script>
 </body>
 </html>

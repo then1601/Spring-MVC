@@ -15,6 +15,7 @@ public class Post {
 
     // Trường bổ sung: tên tác giả (JOIN từ bảng users)
     private String authorName;
+    private int likeCount;
 
     public Post() {}
 
@@ -48,4 +49,7 @@ public class Post {
 
     public String getAuthorName() { return authorName; }
     public void setAuthorName(String authorName) { this.authorName = authorName; }
+
+    public int getLikeCount() { return likeCount; }
+    public void setLikeCount(int likeCount) { this.likeCount = likeCount; }
 }
